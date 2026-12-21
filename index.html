@@ -33,23 +33,23 @@
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
   .chip { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
   .chip.dot { border-radius: 50%; }
-  .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-  .month { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 12px; }
-  .month h2 { font-size: 16px; margin: 0 0 8px; }
-  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
-  .dow { font-size: 11px; color: var(--sub); padding-bottom: 2px; }
+  .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 14px; }
+  .month { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; }
+  .month h2 { font-size: 20px; margin: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .dow { font-size: 13px; color: var(--sub); padding-bottom: 2px; }
   .dow.sun { color: var(--closed); } .dow.sat { color: #6fa8ff; }
-  .day { position: relative; border-radius: 6px; padding: 5px 0 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .day { position: relative; border-radius: 6px; padding: 9px 0 15px; font-size: 18px; font-variant-numeric: tabular-nums; }
   .day.closed { background: var(--closed-bg); color: var(--closed); }
   .day.weekend { background: #1f2329; color: var(--sub); }
   .day.today { outline: 2px solid var(--text); outline-offset: -2px; }
   .day.msq { box-shadow: inset 0 0 0 2px var(--msq); }
   .day.sq { box-shadow: inset 0 0 0 1px var(--sq); }
-  .dots { position: absolute; left: 0; right: 0; bottom: 3px; display: flex; justify-content: center; gap: 2px; }
-  .dots i { width: 5px; height: 5px; border-radius: 50%; }
-  .events { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; line-height: 1.7; }
+  .dots { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 3px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; }
+  .events { list-style: none; margin: 8px 0 0; padding: 0; font-size: 14px; line-height: 1.75; }
   .events li { display: flex; gap: 8px; }
-  .events .d { color: var(--sub); min-width: 58px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .events .d { color: var(--sub); min-width: 68px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
   .foot { font-size: 11px; color: var(--sub); margin-top: 16px; line-height: 1.6; }
 </style>
 </head>
