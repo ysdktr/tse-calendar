@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="東証カレンダー">
+<title>東証カレンダー 2027</title>
+<style>
+  :root {
+    --bg: #0d0f12; --card: #171a1f; --line: #262a31; --text: #e6e8eb; --sub: #8b929c;
+    --closed: #e0525a; --closed-bg: #3a1b1f;
+    --msq: #f2b134; --sq: #f2b134;
+    --last: #4f9dff; --ex: #3cc7b4; --open: #5fd35f;
+    --usclosed: #b57bff; --ussq: #ff8f3f; --usind: #ff5fa2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
+  }
+  h1 { font-size: 20px; margin: 0 0 12px; font-weight: 700; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .tile .label { font-size: 12px; color: var(--sub); }
+  .tile .value { font-size: 18px; font-weight: 700; margin-top: 4px; }
+  .tile .note { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--sub); margin-bottom: 6px; }
+  .legend:last-of-type { margin-bottom: 14px; }
+  .legend b { color: var(--text); font-weight: 600; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .chip { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .chip.dot { border-radius: 50%; }
+  .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .month { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 12px; }
+  .month h2 { font-size: 16px; margin: 0 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+  .dow { font-size: 11px; color: var(--sub); padding-bottom: 2px; }
+  .dow.sun { color: var(--closed); } .dow.sat { color: #6fa8ff; }
+  .day { position: relative; border-radius: 6px; padding: 5px 0 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .day.closed { background: var(--closed-bg); color: var(--closed); }
+  .day.weekend { background: #1f2329; color: var(--sub); }
+  .day.today { outline: 2px solid var(--text); outline-offset: -2px; }
+  .day.msq { box-shadow: inset 0 0 0 2px var(--msq); }
+  .day.sq { box-shadow: inset 0 0 0 1px var(--sq); }
+  .dots { position: absolute; left: 0; right: 0; bottom: 3px; display: flex; justify-content: center; gap: 2px; }
+  .dots i { width: 5px; height: 5px; border-radius: 50%; }
+  .events { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; line-height: 1.7; }
+  .events li { display: flex; gap: 8px; }
+  .events .d { color: var(--sub); min-width: 58px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .foot { font-size: 11px; color: var(--sub); margin-top: 16px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1>東証カレンダー 2027</h1>
+<div class="summary" id="summary"></div>
+<div class="legend">
+  <b>日本</b>
+  <span><i class="chip" style="background:var(--closed)"></i>休場日（祝日・年末年始）</span>
+  <span><i class="chip" style="background:#3a3f47"></i>土日</span>
+  <span><i class="chip dot" style="background:var(--open)"></i>大発会・大納会</span>
+  <span><i class="chip" style="border:2px solid var(--msq)"></i>メジャーSQ</span>
+  <span><i class="chip" style="border:1px solid var(--sq)"></i>ミニSQ</span>
+  <span><i class="chip dot" style="background:var(--last)"></i>権利付最終日</span>
+  <span><i class="chip dot" style="background:var(--ex)"></i>権利落ち日</span>
+</div>
+<div class="legend">
+  <b>米国</b>
+  <span><i class="chip dot" style="background:var(--usclosed)"></i>休場・短縮取引</span>
+  <span><i class="chip dot" style="background:var(--ussq)"></i>SQ（オプション満期）</span>
+  <span><i class="chip dot" style="background:var(--usind)"></i>雇用統計・CPI・FOMC</span>
+</div>
+<div class="months" id="months"></div>
+<p class="foot">
+  日本：祝日は内閣府「国民の祝日」（令和9年）に基づきます。休場日は土日・祝日・年末年始（12/31〜1/3）。
+  SQは第2金曜日（休場なら前営業日）。権利付最終日は月末営業日の2営業日前、権利落ち日はその翌営業日。<br>
+  米国：休場日はNYSE発表（2025/12/23）。SQは第3金曜日（休場なら前営業日）、3・6・9・12月はメジャーSQ。
+  雇用統計・CPIはBLS、FOMCはFRBの公表日程（2026/11/12改定、日程は暫定）。時刻はすべて日本時間で、米国の夏時間を反映しています。<br>
+  臨時休場や発表日の変更は反映されません。2027年分のみ対応。
+</p>
+<script>
+const YEAR = 2027;
+// 内閣府「国民の祝日」令和9年（2027年）
+const HOLIDAYS = {
+  '01-01': '元日', '01-11': '成人の日', '02-11': '建国記念の日', '02-23': '天皇誕生日',
+  '03-21': '春分の日', '03-22': '休日（振替）', '04-29': '昭和の日', '05-03': '憲法記念日',
+  '05-04': 'みどりの日', '05-05': 'こどもの日', '07-19': '海の日', '08-11': '山の日',
+  '09-20': '敬老の日', '09-23': '秋分の日', '10-11': 'スポーツの日', '11-03': '文化の日',
+  '11-23': '勤労感謝の日'
+};
+const YEAR_END = { '01-02': '年始休業', '01-03': '年始休業', '12-31': '年末休業' };
+// NYSE 2027年 休場日・短縮取引
+const US_HOLIDAYS = {
+  '01-01': '元日', '01-18': 'キング牧師記念日', '02-15': '大統領の日', '03-26': '聖金曜日',
+  '05-31': '戦没将兵追悼記念日', '06-18': 'ジューンティーンス（振替）', '07-05': '独立記念日（振替）',
+  '09-06': 'レイバーデー', '11-25': '感謝祭', '12-24': 'クリスマス（振替）'
+};
+const US_EARLY = { '11-26': '米国短縮取引（日本時間 翌3:00まで）' };
+// BLS 公表日（米国時間 8:30）
+const JOBS = ['01-08','02-05','03-05','04-02','05-07','06-04','07-02','08-06','09-03','10-08','11-05','12-03'];
+const CPI  = ['01-13','02-11','03-10','04-13','05-12','06-10','07-14','08-11','09-14','10-14','11-10','12-10'];
+// FOMC 2日目（米国時間 14:00 声明）。false は戦略会合（政策決定なし）
+const FOMC = [['01-27', true], ['03-17', true], ['04-28', true], ['06-09', true],
+              ['07-28', true], ['09-15', true], ['10-27', false], ['11-17', true]];
+
+const DOW = '日月火水木金土';
+const COLORS = {
+  closed: 'var(--closed)', open: 'var(--open)', msq: 'var(--msq)', sq: 'var(--sq)', last: 'var(--last)', ex: 'var(--ex)',
+  usclosed: 'var(--usclosed)', usearly: 'var(--usclosed)', ussq: 'var(--ussq)', usind: 'var(--usind)'
+};
+
+const pad = n => String(n).padStart(2, '0');
+const key = d => pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const fmt = d => (d.getMonth() + 1) + '/' + d.getDate() + '(' + DOW[d.getDay()] + ')';
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const nthWeekday = (y, m, wd, n) => { const f = new Date(y, m, 1); return new Date(y, m, 1 + ((wd - f.getDay() + 7) % 7) + 7 * (n - 1)); };
+const isWeekend = d => d.getDay() === 0 || d.getDay() === 6;
+
+function closedReason(d) {
+  const k = key(d);
+  if (HOLIDAYS[k]) return HOLIDAYS[k];
+  if (YEAR_END[k]) return YEAR_END[k];
+  if (isWeekend(d)) return '';
+  return null; // 営業日
+}
+const isOpen = d => closedReason(d) === null;
+const usOpen = d => !isWeekend(d) && !US_HOLIDAYS[key(d)];
+
+// 米国の夏時間：3月第2日曜〜11月第1日曜
+const DST_START = nthWeekday(YEAR, 2, 0, 2), DST_END = nthWeekday(YEAR, 10, 0, 1);
+const usDst = d => d >= DST_START && d < DST_END;
+// 米国東部時間 h:m を日本時間の表記に
+function jst(d, h, m) {
+  let t = h + (usDst(d) ? 13 : 14);
+  const next = t >= 24; if (next) t -= 24;
+  return (next ? '翌' : '') + t + ':' + pad(m);
+}
+
+const openDays = [];
+for (let d = new Date(YEAR, 0, 1); d.getFullYear() === YEAR; d = addDays(d, 1)) if (isOpen(d)) openDays.push(d);
+
+const events = {}; // key -> [{type, text}]
+function add(d, type, text) { (events[key(d)] = events[key(d)] || []).push({ type, text }); }
+const at = k => new Date(YEAR, +k.slice(0, 2) - 1, +k.slice(3));
+
+// ---- 日本 ----
+for (let d = new Date(YEAR, 0, 1); d.getFullYear() === YEAR; d = addDays(d, 1)) {
+  const r = closedReason(d);
+  if (r) add(d, 'closed', '休場（' + r + '）');
+}
+add(openDays[0], 'open', '大発会');
+add(openDays[openDays.length - 1], 'open', '大納会');
+for (let m = 0; m < 12; m++) {
+  let sq = nthWeekday(YEAR, m, 5, 2);
+  while (!isOpen(sq)) sq = addDays(sq, -1);
+  const major = m % 3 === 2;
+  add(sq, major ? 'msq' : 'sq', major ? 'メジャーSQ' : 'ミニSQ');
+
+  const inMonth = openDays.filter(d => d.getMonth() === m);
+  const idx = openDays.indexOf(inMonth[inMonth.length - 1]);
+  add(openDays[idx - 2], 'last', '権利付最終日（' + (m + 1) + '月末）');
+  add(openDays[idx - 1], 'ex', '権利落ち日');
+}
+
+// ---- 米国 ----
+for (const k in US_HOLIDAYS) add(at(k), 'usclosed', '米国休場（' + US_HOLIDAYS[k] + '）');
+for (const k in US_EARLY) add(at(k), 'usearly', US_EARLY[k]);
+for (let m = 0; m < 12; m++) {
+  let sq = nthWeekday(YEAR, m, 5, 3);
+  while (!usOpen(sq)) sq = addDays(sq, -1);
+  add(sq, 'ussq', m % 3 === 2 ? '米メジャーSQ' : '米SQ');
+}
+JOBS.forEach(k => add(at(k), 'usind', '米雇用統計 ' + jst(at(k), 8, 30)));
+CPI.forEach(k => add(at(k), 'usind', '米CPI ' + jst(at(k), 8, 30)));
+FOMC.forEach(([k, policy]) => add(at(k), 'usind',
+  policy ? 'FOMC結果 ' + jst(at(k), 14, 0) : 'FOMC（戦略会合・政策決定なし）'));
+
+const sortedKeys = Object.keys(events).sort();
+
+function render() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const inYear = today.getFullYear() === YEAR;
+
+  const next = types => {
+    const k = sortedKeys.find(k => at(k) >= today && events[k].some(e => types.includes(e.type)));
+    return k ? at(k) : null;
+  };
+  const textOf = (d, types) => events[key(d)].filter(e => types.includes(e.type)).map(e => e.text).join('・');
+  const until = d => {
+    const n = Math.round((d - today) / 86400000);
+    return n === 0 ? '今日' : 'あと' + n + '日';
+  };
+  const tile = (label, d, types) => [label, d ? fmt(d) : '—', d ? until(d) + '・' + textOf(d, types) : ''];
+
+  let status, note;
+  if (!inYear) { status = '対象外'; note = '2027年分のみ対応'; }
+  else {
+    status = isOpen(today) ? '営業日' : '休場日';
+    note = (events[key(today)] || []).map(e => e.text).join('・') || (isOpen(today) ? '通常取引' : '');
+  }
+
+  const nextJpHoliday = next(['closed']);
+  const tiles = [
+    ['今日', status, note],
+    tile('次の休場日（土日除く）', nextJpHoliday, ['closed']),
+    tile('次のSQ', next(['msq', 'sq']), ['msq', 'sq']),
+    tile('次の権利付最終日', next(['last']), ['last']),
+    tile('次の米国休場', next(['usclosed']), ['usclosed']),
+    tile('次の米指標', next(['usind']), ['usind'])
+  ];
+  document.getElementById('summary').innerHTML = tiles.map(([l, v, n]) =>
+    `<div class="tile"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></div>`).join('');
+
+  let html = '';
+  for (let m = 0; m < 12; m++) {
+    const first = new Date(YEAR, m, 1);
+    html += `<section class="month" id="m${m + 1}"><h2>${m + 1}月</h2><div class="grid">`;
+    html += [...DOW].map((w, i) => `<div class="dow${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</div>`).join('');
+    html += '<div></div>'.repeat(first.getDay());
+    const list = [];
+    for (let d = first; d.getMonth() === m; d = addDays(d, 1)) {
+      const ev = events[key(d)] || [];
+      const cls = ['day'];
+      if (closedReason(d)) cls.push('closed');
+      else if (!isOpen(d)) cls.push('weekend');
+      if (ev.some(e => e.type === 'msq')) cls.push('msq');
+      if (ev.some(e => e.type === 'sq')) cls.push('sq');
+      if (+d === +today) cls.push('today');
+      const dotTypes = [...new Set(ev.map(e => e.type === 'usearly' ? 'usclosed' : e.type)
+        .filter(t => ['open', 'last', 'ex', 'usclosed', 'ussq', 'usind'].includes(t)))];
+      const dots = dotTypes.map(t => `<i style="background:${COLORS[t]}"></i>`).join('');
+      html += `<div class="${cls.join(' ')}" title="${ev.map(e => e.text).join(' / ')}">${d.getDate()}<span class="dots">${dots}</span></div>`;
+      if (ev.length) list.push(`<li><span class="d">${fmt(d)}</span><span>${ev.map(e => `<span style="color:${COLORS[e.type]}">${e.text}</span>`).join('・')}</span></li>`);
+    }
+    html += `</div><ul class="events">${list.join('')}</ul></section>`;
+  }
+  document.getElementById('months').innerHTML = html;
+}
+
+render();
+render.last = new Date().getDate();
+setInterval(() => { const d = new Date().getDate(); if (d !== render.last) { render.last = d; render(); } }, 60000);
+if (new Date().getFullYear() === YEAR) document.getElementById('m' + (new Date().getMonth() + 1)).scrollIntoView();
+</script>
+</body>
+</html>
